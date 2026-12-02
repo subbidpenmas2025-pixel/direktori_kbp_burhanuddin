@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Direktori Dokumentasi Kegiatan</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Smooth Transitions */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .card-hover {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 sm:bottom-6 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Interactive Header Banner Box (Topmost Section) -->
+    <div class="bg-slate-900 border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+            <div id="header-banner-box" onclick="openHeaderBannerModal()" class="relative w-full h-36 sm:h-48 md:h-56 rounded-2xl overflow-hidden border-2 border-dashed border-slate-600/80 hover:border-brand-400 bg-gradient-to-r from-slate-800 via-slate-900 to-indigo-950 cursor-pointer group transition-all shadow-inner">
+                
+                <!-- Banner Image Element -->
+                <img id="header-banner-img" src="" alt="Banner Header" class="hidden w-full h-full object-cover object-center transition duration-300" onerror="handleHeaderImgError()">
+
+                <!-- Subtle Overlay when image is loaded -->
+                <div id="header-banner-overlay" class="hidden absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/20 opacity-80 group-hover:opacity-100 transition"></div>
+
+                <!-- Empty / Placeholder State -->
+                <div id="header-banner-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 text-brand-300 group-hover:bg-brand-600 group-hover:text-white flex items-center justify-center mb-2 transition shadow-sm">
+                        <i class="fa-solid fa-camera text-lg sm:text-xl"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white transition">Klik untuk menambahkan Banner / Logo Header</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Unggah gambar dari galeri perangkat atau tempel link foto Google Drive</p>
+                </div>
+
+                <!-- Quick Action Buttons (Touch-Friendly on Mobile & Hover on Desktop) -->
+                <div class="absolute top-3 right-3 flex items-center gap-2 z-10" onclick="event.stopPropagation()">
+                    <button type="button" onclick="openHeaderBannerModal()" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-brand-600 backdrop-blur-md text-white text-xs font-semibold border border-white/15 shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-image"></i>
+                        <span id="btn-banner-label">Pasang Banner</span>
+                    </button>
+                    <button type="button" id="btn-banner-reset" onclick="resetHeaderBanner()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 backdrop-blur-md text-white text-xs font-semibold border border-white/15 shadow-sm items-center gap-1 transition active:scale-95" title="Hapus Gambar Banner">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-header border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+                <!-- Brand / Logo -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-brand-600/20 shrink-0">
+                        <i class="fa-solid fa-folder-open text-lg sm:text-xl"></i>
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight truncate">Direktori Dokumentasi</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Arsip Foto, Video Google Drive & Publikasi Media</p>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Sync Status Indicator -->
+                    <button onclick="openModal('modal-cloud')" id="btn-cloud-status" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition border border-slate-200/60" title="Pengaturan Google Drive & Apps Script">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span class="hidden md:inline" id="sync-label">Mode Lokal</span>
+                        <i class="fa-brands fa-google-drive text-brand-600 text-sm"></i>
+                    </button>
+
+                    <!-- Backup Menu Button -->
+                    <button onclick="openModal('modal-backup')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition border border-slate-200/60" title="Ekspor / Impor Data">
+                        <i class="fa-solid fa-database text-sm"></i>
+                    </button>
+
+                    <!-- Primary Add Button (Desktop) -->
+                    <button onclick="openAddModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Dokumentasi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:pb-12">
+
+        <!-- Dashboard Statistics Cards -->
+        <section class="grid grid-cols-3 gap-3 sm:gap-5 mb-6">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Total Kegiatan</p>
+                    <p id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">0</p>
+                </div>
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center self-end sm:self-auto">
+                    <i class="fa-solid fa-images text-base sm:text-xl"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Publikasi Berita</p>
+                    <p id="stat-news" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                </div>
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center self-end sm:self-auto">
+                    <i class="fa-solid fa-newspaper text-base sm:text-xl"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Video YouTube</p>
+                    <p id="stat-youtube" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-0.5">0</p>
+                </div>
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center self-end sm:self-auto">
+                    <i class="fa-brands fa-youtube text-base sm:text-xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <!-- Search Input -->
+                <div class="md:col-span-6 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="filter-search" oninput="renderDirectory()" placeholder="Cari judul kegiatan..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                </div>
+
+                <!-- Month Filter -->
+                <div class="grid grid-cols-2 md:col-span-4 gap-3">
+                    <select id="filter-month" onchange="renderDirectory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Semua Bulan</option>
+                        <option value="01">Januari</option>
+                        <option value="02">Februari</option>
+                        <option value="03">Maret</option>
+                        <option value="04">April</option>
+                        <option value="05">Mei</option>
+                        <option value="06">Juni</option>
+                        <option value="07">Juli</option>
+                        <option value="08">Agustus</option>
+                        <option value="09">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12">Desember</option>
+                    </select>
+
+                    <!-- Year Filter -->
+                    <select id="filter-year" onchange="renderDirectory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Semua Tahun</option>
+                    </select>
+                </div>
+
+                <!-- Reset Filter / Sample Action -->
+                <div class="md:col-span-2 flex gap-2">
+                    <button onclick="resetFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-sm font-medium transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Directory Grid -->
+        <section id="directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Cards injected by JS -->
+        </section>
+
+        <!-- Empty State -->
+        <section id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center my-6">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i class="fa-regular fa-folder-open text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">Belum Ada Dokumentasi</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">Tidak ada arsip kegiatan yang sesuai dengan filter atau daftar masih kosong. Tambahkan dokumentasi baru dari Google Drive Anda.</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Tambah Dokumentasi
+                </button>
+                <button onclick="loadSampleData(true)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                    Muat Data Contoh
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Mobile Floating Action Button (Android App Experience) -->
+    <button onclick="openAddModal()" class="sm:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-600/35 flex items-center justify-center text-xl active:scale-90 transition" aria-label="Tambah Dokumentasi">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT DOCUMENTATION                                     -->
+    <!-- ===================================================================== -->
+    <div id="modal-form" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-[fadeIn_0.2s_ease-out]">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-file-circle-plus"></i>
+                    </div>
+                    <h2 id="modal-form-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah Dokumentasi Kegiatan</h2>
+                </div>
+                <button onclick="closeModal('modal-form')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="doc-form" onsubmit="handleSaveDoc(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="doc-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Date Input -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Kegiatan <span class="text-rose-500">*</span></label>
+                        <input type="date" id="doc-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+
+                    <!-- Title Input -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Judul Kegiatan <span class="text-rose-500">*</span></label>
+                        <input type="text" id="doc-title" required placeholder="Contoh: Rapat Koordinasi Pembangunan Daerah 2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                </div>
+
+                <!-- Google Drive Link & Smart Parser -->
+                <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-brand-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-brands fa-google-drive text-brand-600"></i>
+                            Link Google Drive (Foto / Video / Folder) <span class="text-rose-500">*</span>
+                        </label>
+                        <span id="drive-parse-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Menunggu tautan</span>
+                    </div>
+
+                    <input type="url" id="doc-drive-url" required oninput="handleDriveUrlInput()" placeholder="Tempel link berbagi Google Drive (https://drive.google.com/...)" class="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+
+                    <!-- Optional Custom Thumbnail (useful if Drive link is a Folder) -->
+                    <div id="custom-thumb-wrapper">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Link Foto Sampul / Thumbnail Alternatif <span class="text-slate-400">(Opsional, wajib jika link di atas berupa Folder Drive)</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="doc-thumb-url" oninput="updateFormPreview()" placeholder="Link foto Google Drive atau URL gambar..." class="flex-1 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <label class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1.5 shrink-0 transition" title="Unggah Gambar Sampul dari Perangkat">
+                                <i class="fa-solid fa-upload text-brand-600"></i>
+                                <span class="hidden sm:inline">Unggah</span>
+                                <input type="file" accept="image/*" onchange="handleDocThumbUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview Box -->
+                    <div class="flex items-center gap-3 pt-1">
+                        <div class="w-24 h-16 rounded-lg bg-slate-200 overflow-hidden border border-slate-300 shrink-0 relative">
+                            <img id="form-preview-img" src="https://placehold.co/400x260/e2e8f0/64748b?text=Pratinjau" alt="Pratinjau" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x260/e2e8f0/64748b?text=Folder+Drive'">
+                        </div>
+                        <div class="text-xs text-slate-600 space-y-0.5">
+                            <p class="font-semibold text-slate-800">Pratinjau Gambar Otomatis</p>
+                            <p id="form-preview-hint" class="text-[11px] text-slate-500">Pastikan akses file di Google Drive diatur ke <b>"Siapa saja yang memiliki link"</b> agar pratinjau muncul.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Publication URLs (Media Online & YouTube) -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            <i class="fa-solid fa-share-nodes text-emerald-600 mr-1"></i> URL Publikasi Berita & Video (Media Online / YouTube)
+                        </label>
+                        <button type="button" onclick="addPublicationRow()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Tambah Link</span>
+                        </button>
+                    </div>
+                    <div id="publications-list" class="space-y-2">
+                        <!-- Dynamic publication rows injected here -->
+                    </div>
+                    <p class="text-[11px] text-slate-400">Anda dapat menambahkan beberapa tautan berita media online maupun video YouTube untuk satu kegiatan.</p>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-form')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-submit-doc" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan Dokumentasi</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: IMAGE LIGHTBOX & DETAIL PREVIEW                              -->
+    <!-- ===================================================================== -->
+    <div id="modal-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md" onclick="closeModal('modal-preview')">
+        <div class="relative max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+                <div class="truncate">
+                    <p id="lightbox-date" class="text-xs text-brand-400 font-medium"></p>
+                    <h3 id="lightbox-title" class="text-sm sm:text-base font-bold text-white truncate"></h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="lightbox-drive-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span>Buka di Drive</span>
+                    </a>
+                    <button onclick="closeModal('modal-preview')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="bg-black flex items-center justify-center overflow-hidden flex-1 min-h-[220px]">
+                <img id="lightbox-img" src="" alt="Preview Besar" class="max-h-[62vh] w-auto object-contain">
+            </div>
+            <div id="lightbox-links" class="px-4 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center gap-2 shrink-0">
+                <!-- Publication badges rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2B: HEADER BANNER CONFIGURATION                                 -->
+    <!-- ===================================================================== -->
+    <div id="modal-banner" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-panorama"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Pengaturan Gambar Banner Header</h2>
+                        <p class="text-xs text-slate-500">Unggah dari perangkat atau gunakan link Google Drive</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-banner')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <!-- Live Preview Banner in Modal -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Pratinjau Banner</label>
+                    <div class="w-full h-32 sm:h-36 rounded-xl bg-slate-900 overflow-hidden border border-slate-200 relative flex items-center justify-center">
+                        <img id="banner-modal-preview" src="" alt="Pratinjau Banner" class="hidden w-full h-full object-cover object-center">
+                        <span id="banner-modal-empty" class="text-xs text-slate-400 flex items-center gap-2">
+                            <i class="fa-regular fa-image"></i> Belum ada gambar dipilih
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Option A: Upload File from Device -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">1. Unggah dari Perangkat (Komputer / Galeri Android)</label>
+                    <label class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-brand-50 border border-dashed border-brand-400 text-brand-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                        <span>Pilih File Gambar (JPG, PNG, WebP)</span>
+                        <input type="file" id="banner-file-input" accept="image/*" onchange="handleBannerFileSelect(event)" class="hidden">
+                    </label>
+                    <p class="text-[11px] text-slate-400">Gambar otomatis dikompresi ringan agar tersimpan aman di memori browser.</p>
+                </div>
+
+                <!-- Option B: Paste Image URL or Google Drive Link -->
+                <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2">
+                    <label class="block text-xs font-bold text-brand-900">2. Atau Tempel Tautan Gambar / File Google Drive</label>
+                    <input type="text" id="banner-url-input" oninput="handleBannerUrlInput()" placeholder="https://drive.google.com/file/d/... atau URL gambar langsung" class="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+
+                <!-- Position Adjustment -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <label class="text-xs font-bold text-slate-700">Posisi Tampilan Gambar:</label>
+                    <div class="flex gap-2">
+                        <button type="button" id="pos-btn-center" onclick="setTempBannerPosition('center')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brand-600 bg-brand-50 text-brand-700 transition">
+                            Tengah (Center)
+                        </button>
+                        <button type="button" id="pos-btn-top" onclick="setTempBannerPosition('top')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition">
+                            Atas (Top)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button type="button" onclick="resetHeaderBanner(); closeModal('modal-banner');" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                        Hapus Banner
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeModal('modal-banner')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+                            Batal
+                        </button>
+                        <button type="button" onclick="saveHeaderBanner()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                            Terapkan Banner
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: GOOGLE DRIVE & APPS SCRIPT INTEGRATION (WEB & ANDROID SYNC)  -->
+    <!-- ===================================================================== -->
+    <div id="modal-cloud" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-brands fa-google-drive"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Koneksi Google Drive & Apps Script</h2>
+                        <p class="text-xs text-slate-500">Sinkronisasi real-time antar Web & HP Android</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-cloud')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-sm">
+                <!-- Webhook URL Config -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">URL Web App Google Apps Script (Opsional)</label>
+                    <p class="text-xs text-slate-500">Masukkan URL Deployment Web App dari Google Apps Script agar data tersimpan langsung di Google Sheets & terhubung ke Google Drive Anda di semua perangkat.</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="webhook-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500">
+                        <button onclick="saveWebhookConfig()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0 transition">
+                            Simpan Koneksi
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <button onclick="syncFromCloud(true)" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-rotate"></i> Tarik Data dari Cloud Sekarang
+                        </button>
+                        <button onclick="disconnectWebhook()" class="text-xs text-rose-600 hover:underline">Putuskan Koneksi</button>
+                    </div>
+                </div>
+
+                <!-- Step-by-step Guide -->
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Cara Menghubungkan ke Google Sheet & Drive (Gratis):</h3>
+                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                        <li>Buka <b>Google Sheets</b> baru, lalu klik menu <b>Ekstensi &gt; Apps Script</b>.</li>
+                        <li>Salin kode <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-mono">Code.gs</code> di bawah ini dan tempelkan ke editor Apps Script.</li>
+                        <li>Klik <b>Terapkan (Deploy) &gt; Deployment baru &gt; Aplikasi Web</b>.</li>
+                        <li>Atur <i>Jalankan sebagai</i>: <b>Saya (Me)</b> dan <i>Yang memiliki akses</i>: <b>Siapa saja (Anyone)</b>.</li>
+                        <li>Salin <b>URL Aplikasi Web</b> yang muncul, lalu tempel pada kolom di atas.</li>
+                    </ol>
+                </div>
+
+                <!-- Apps Script Code Box -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">Kode Backend: <code class="text-brand-600">Code.gs</code></span>
+                        <button onclick="copyAppsScript()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Salin Kode</span>
+                        </button>
+                    </div>
+                    <pre id="apps-script-code" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed select-all">// Google Apps Script - Backend Direktori Dokumentasi Kegiatan
+const SHEET_NAME = 'Dokumentasi';
+
+function doGet(e) {
+  const sheet = getOrCreateSheet();
+  const rows = sheet.getDataRange().getValues();
+  const headers = rows.shift();
+  
+  const data = rows.map(row => ({
+    id: String(row[0]),
+    date: String(row[1]),
+    title: String(row[2]),
+    driveUrl: String(row[3]),
+    thumbUrl: String(row[4]),
+    publications: row[5] ? JSON.parse(String(row[5])) : []
+  }));
+  
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success', data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const sheet = getOrCreateSheet();
+  
+  if (payload.action === 'sync_all') {
+    sheet.clear();
+    sheet.appendRow(['ID', 'Tanggal', 'Judul Kegiatan', 'Link Google Drive', 'Link Thumbnail', 'Publikasi JSON']);
+    payload.items.forEach(item => {
+      sheet.appendRow([item.id, item.date, item.title, item.driveUrl, item.thumbUrl || '', JSON.stringify(item.publications || [])]);
+    });
+  }
+  
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(['ID', 'Tanggal', 'Judul Kegiatan', 'Link Google Drive', 'Link Thumbnail', 'Publikasi JSON']);
+  }
+  return sheet;
+}</pre>
+                </div>
+
+                <!-- Android PWA Tip -->
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
+                    <i class="fa-brands fa-android text-emerald-600 text-xl mt-0.5"></i>
+                    <div class="text-xs text-amber-900 space-y-1">
+                        <p class="font-bold">Tips Pasang di HP Android (Aplikasi Web):</p>
+                        <p>Buka halaman ini melalui <b>Google Chrome di Android</b>, ketuk ikon <b>titik tiga (⋮)</b> di pojok kanan atas, lalu pilih <b>"Tambahkan ke Layar utama" (Install App)</b> agar tampil seperti aplikasi Android mandiri.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: BACKUP, EXPORT, IMPORT & SAMPLE DATA                         -->
+    <!-- ===================================================================== -->
+    <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h2 class="text-base font-bold text-slate-900">Manajemen Data & Cadangan</h2>
+                <button onclick="closeModal('modal-backup')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <button onclick="exportJSON()" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 flex items-center gap-3 text-left transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-brand-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-export"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Ekspor Cadangan (JSON)</p>
+                        <p class="text-xs text-slate-500">Unduh seluruh data direktori ke perangkat Anda</p>
+                    </div>
+                </button>
+
+                <label class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-import"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Impor Cadangan (JSON)</p>
+                        <p class="text-xs text-slate-500">Pulihkan data dari file cadangan JSON</p>
+                    </div>
+                    <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                </label>
+
+                <div class="pt-3 border-t border-slate-100 flex gap-2">
+                    <button onclick="loadSampleData(true); closeModal('modal-backup');" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        Muat Ulang Contoh
+                    </button>
+                    <button onclick="clearAllData()" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                        Kosongkan Semua
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: CUSTOM CONFIRMATION DIALOG (NO NATIVE ALERT/CONFIRM)         -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
+                <p id="confirm-desc" class="text-xs text-slate-500 mt-1">Apakah Anda yakin ingin menghapus data dokumentasi ini?</p>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_KEY = 'direktori_dokumentasi_v1';
+        const WEBHOOK_KEY = 'direktori_webhook_url_v1';
+        const BANNER_KEY = 'direktori_header_banner_v1';
+
+        // Indonesian Month Names
+        const BULAN_ID = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        // Realistic Sample Data
+        const SAMPLE_DATA = [
+            {
+                id: 'doc-101',
+                date: '2026-08-17',
+                title: 'Upacara Peringatan HUT Kemerdekaan RI ke-81 & Pawai Budaya Daerah',
+                driveUrl: 'https://drive.google.com/drive/folders/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs',
+                thumbUrl: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?auto=format&fit=crop&w=800&q=80',
+                publications: [
+                    { type: 'news', url: 'https://www.antaranews.com' },
+                    { type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+                ]
+            },
+            {
+                id: 'doc-102',
+                date: '2026-10-14',
+                title: 'Musyawarah Perencanaan Pembangunan & Transformasi Digital Layanan Publik',
+                driveUrl: 'https://drive.google.com/file/d/1A2B3C4D5E6F7G8H9I0J/view?usp=sharing',
+                thumbUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
+                publications: [
+                    { type: 'news', url: 'https://www.kompas.com' }
+                ]
+            },
+            {
+                id: 'doc-103',
+                date: '2026-11-25',
+                title: 'Peninjauan Lapangan Infrastruktur Jembatan & Gerakan Penanaman Pohon',
+                driveUrl: 'https://drive.google.com/file/d/9Z8Y7X6W5V4U3T2S1R0Q/view?usp=sharing',
+                thumbUrl: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
+                publications: [
+                    { type: 'youtube', url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' }
+                ]
+            }
+        ];
+
+        let documents = [];
+        let webhookUrl = '';
+        let bannerConfig = { src: '', position: 'center' };
+        let tempBannerConfig = { src: '', position: 'center' };
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            registerDynamicPWAManifest();
+            initApp();
+        });
+
+        // Dynamic PWA Manifest for Android Installation
+        function registerDynamicPWAManifest() {
+            try {
+                const manifest = {
+                    name: 'Direktori Dokumentasi Kegiatan',
+                    short_name: 'Dokumentasi',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#0f172a',
+                    icons: [
+                        {
+                            src: 'https://placehold.co/192x192/2563eb/ffffff?text=DOC',
+                            sizes: '192x192',
+                            type: 'image/png'
+                        },
+                        {
+                            src: 'https://placehold.co/512x512/2563eb/ffffff?text=DOC',
+                            sizes: '512x512',
+                            type: 'image/png'
+                        }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestURL = URL.createObjectURL(blob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('PWA manifest tidak dapat dibuat:', e);
+            }
+        }
+
+        function initApp() {
+            loadHeaderBanner();
+            webhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
+            document.getElementById('webhook-url-input').value = webhookUrl;
+            updateSyncStatusUI();
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Migrate legacy newsUrl/youtubeUrl format to publications array
+                    documents = parsed.map(normalizeDocumentItem);
+                } catch (e) {
+                    documents = [...SAMPLE_DATA];
+                }
+            } else {
+                loadSampleData(false);
+            }
+
+            populateYearFilter();
+            renderDirectory();
+
+            // If connected to cloud, silently fetch updates
+            if (webhookUrl) {
+                syncFromCloud(false);
+            }
+        }
+
+        function normalizeDocumentItem(item) {
+            if (Array.isArray(item.publications)) return item;
+            const pubs = [];
+            if (item.newsUrl && item.newsUrl.trim()) pubs.push({ type: 'news', url: item.newsUrl.trim() });
+            if (item.youtubeUrl && item.youtubeUrl.trim()) pubs.push({ type: 'youtube', url: item.youtubeUrl.trim() });
+            return { ...item, publications: pubs };
+        }
+
+        // =====================================================================
+        // HEADER BANNER MANAGEMENT
+        // =====================================================================
+        function loadHeaderBanner() {
+            try {
+                const raw = localStorage.getItem(BANNER_KEY);
+                if (raw) {
+                    bannerConfig = JSON.parse(raw);
+                }
+            } catch (e) {
+                bannerConfig = { src: '', position: 'center' };
+            }
+            applyHeaderBannerUI();
+        }
+
+        function applyHeaderBannerUI() {
+            const box = document.getElementById('header-banner-box');
+            const img = document.getElementById('header-banner-img');
+            const overlay = document.getElementById('header-banner-overlay');
+            const placeholder = document.getElementById('header-banner-placeholder');
+            const resetBtn = document.getElementById('btn-banner-reset');
+            const labelBtn = document.getElementById('btn-banner-label');
+
+            if (bannerConfig.src && bannerConfig.src.trim() !== '') {
+                img.src = bannerConfig.src;
+                img.classList.remove('hidden', 'object-center', 'object-top');
+                img.classList.add(bannerConfig.position === 'top' ? 'object-top' : 'object-center');
+                overlay.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                box.classList.remove('border-dashed', 'border-2', 'border-slate-600/80');
+                box.classList.add('border', 'border-slate-700');
+                resetBtn.classList.remove('hidden');
+                resetBtn.classList.add('inline-flex');
+                labelBtn.textContent = 'Ubah Banner';
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                overlay.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                box.classList.add('border-dashed', 'border-2', 'border-slate-600/80');
+                box.classList.remove('border', 'border-slate-700');
+                resetBtn.classList.add('hidden');
+                resetBtn.classList.remove('inline-flex');
+                labelBtn.textContent = 'Pasang Banner';
+            }
+        }
+
+        function handleHeaderImgError() {
+            showToast('Gambar banner gagal dimuat. Periksa izin berbagi link Drive.', 'error');
+        }
+
+        function openHeaderBannerModal() {
+            tempBannerConfig = { ...bannerConfig };
+            document.getElementById('banner-file-input').value = '';
+            document.getElementById('banner-url-input').value = tempBannerConfig.src.startsWith('data:') ? '' : tempBannerConfig.src;
+            setTempBannerPosition(tempBannerConfig.position || 'center');
+            updateBannerModalPreview();
+            openModal('modal-banner');
+        }
+
+        function setTempBannerPosition(pos) {
+            tempBannerConfig.position = pos;
+            const btnCenter = document.getElementById('pos-btn-center');
+            const btnTop = document.getElementById('pos-btn-top');
+            const previewImg = document.getElementById('banner-modal-preview');
+
+            if (pos === 'top') {
+                btnTop.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-brand-600 bg-brand-50 text-brand-700 transition';
+                btnCenter.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition';
+                previewImg.classList.remove('object-center');
+                previewImg.classList.add('object-top');
+            } else {
+                btnCenter.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-brand-600 bg-brand-50 text-brand-700 transition';
+                btnTop.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition';
+                previewImg.classList.remove('object-top');
+                previewImg.classList.add('object-center');
+            }
+        }
+
+        function handleBannerUrlInput() {
+            const rawUrl = document.getElementById('banner-url-input').value.trim();
+            if (!rawUrl) {
+                tempBannerConfig.src = '';
+            } else {
+                const parsed = parseGoogleDriveUrl(rawUrl);
+                tempBannerConfig.src = parsed.previewUrl || rawUrl;
+            }
+            updateBannerModalPreview();
+        }
+
+        function handleBannerFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            compressImageFile(file, 1400, 0.82, (dataUrl) => {
+                tempBannerConfig.src = dataUrl;
+                document.getElementById('banner-url-input').value = '';
+                updateBannerModalPreview();
+                showToast('Gambar siap diterapkan', 'info');
+            });
+        }
+
+        function updateBannerModalPreview() {
+            const previewImg = document.getElementById('banner-modal-preview');
+            const emptyState = document.getElementById('banner-modal-empty');
+            if (tempBannerConfig.src) {
+                previewImg.src = tempBannerConfig.src;
+                previewImg.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            } else {
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+        }
+
+        function saveHeaderBanner() {
+            try {
+                bannerConfig = { ...tempBannerConfig };
+                localStorage.setItem(BANNER_KEY, JSON.stringify(bannerConfig));
+                applyHeaderBannerUI();
+                closeModal('modal-banner');
+                showToast('Banner header berhasil diperbarui', 'success');
+            } catch (e) {
+                showToast('Ukuran gambar terlalu besar untuk memori lokal. Gunakan gambar lebih kecil atau link Drive.', 'error');
+            }
+        }
+
+        function resetHeaderBanner() {
+            bannerConfig = { src: '', position: 'center' };
+            localStorage.removeItem(BANNER_KEY);
+            applyHeaderBannerUI();
+            showToast('Banner header dikembalikan ke default', 'info');
+        }
+
+        // Compress Image via Canvas so localStorage quota is preserved
+        function compressImageFile(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    callback(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleDocThumbUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 900, 0.8, (dataUrl) => {
+                document.getElementById('doc-thumb-url').value = dataUrl;
+                updateFormPreview();
+                showToast('Foto sampul berhasil diunggah', 'success');
+            });
+            event.target.value = '';
+        }
+
+        // Format YYYY-MM-DD to "02 Desember 2026"
+        function formatIndonesianDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parts[0];
+            const monthIndex = parseInt(parts[1], 10) - 1;
+            const day = String(parseInt(parts[2], 10)).padStart(2, '0');
+            const monthName = BULAN_ID[monthIndex] || parts[1];
+            return `${day} ${monthName} ${year}`;
+        }
+
+        // Parse Google Drive URL to extract File ID or detect Folder
+        function parseGoogleDriveUrl(url) {
+            if (!url) return { type: 'empty', id: null, previewUrl: '' };
+            const cleanUrl = url.trim();
+
+            if (cleanUrl.startsWith('data:image/')) {
+                return { type: 'data_url', id: null, previewUrl: cleanUrl };
+            }
+
+            // Check if folder link
+            if (cleanUrl.includes('/folders/')) {
+                const folderMatch = cleanUrl.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+                return {
+                    type: 'folder',
+                    id: folderMatch ? folderMatch[1] : null,
+                    previewUrl: ''
+                };
+            }
+
+            // Match /file/d/{ID}
+            const fileMatch = cleanUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (fileMatch && fileMatch[1]) {
+                return {
+                    type: 'file',
+                    id: fileMatch[1],
+                    previewUrl: `https://lh3.googleusercontent.com/d/${fileMatch[1]}`
+                };
+            }
+
+            // Match ?id={ID} or &id={ID}
+            const idParamMatch = cleanUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (idParamMatch && idParamMatch[1]) {
+                return {
+                    type: 'file',
+                    id: idParamMatch[1],
+                    previewUrl: `https://lh3.googleusercontent.com/d/${idParamMatch[1]}`
+                };
+            }
+
+            // Direct image link fallback
+            if (cleanUrl.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i) || cleanUrl.includes('unsplash.com') || cleanUrl.includes('googleusercontent.com')) {
+                return {
+                    type: 'direct_image',
+                    id: null,
+                    previewUrl: cleanUrl
+                };
+            }
+
+            return { type: 'unknown', id: null, previewUrl: '' };
+        }
+
+        // Resolve best thumbnail image for a document item
+        function resolvePreviewImage(item) {
+            // 1. Check custom thumbnail URL first (could also be a Drive file link!)
+            if (item.thumbUrl && item.thumbUrl.trim() !== '') {
+                const parsedThumb = parseGoogleDriveUrl(item.thumbUrl);
+                if (parsedThumb.previewUrl) return parsedThumb.previewUrl;
+                return item.thumbUrl.trim();
+            }
+
+            // 2. Parse main Google Drive URL
+            const parsedDrive = parseGoogleDriveUrl(item.driveUrl);
+            if (parsedDrive.previewUrl) {
+                return parsedDrive.previewUrl;
+            }
+
+            // 3. Fallback placeholder based on folder vs file
+            if (parsedDrive.type === 'folder') {
+                return 'https://placehold.co/800x500/eff6ff/1d4ed8?text=Folder+Google+Drive';
+            }
+            return 'https://placehold.co/800x500/f1f5f9/475569?text=Dokumentasi+Drive';
+        }
+
+        // Handle Drive URL typing in Add/Edit Form
+        function handleDriveUrlInput() {
+            const url = document.getElementById('doc-drive-url').value;
+            const badge = document.getElementById('drive-parse-badge');
+            const parsed = parseGoogleDriveUrl(url);
+
+            if (!url.trim()) {
+                badge.textContent = 'Menunggu tautan';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+            } else if (parsed.type === 'file') {
+                badge.textContent = `ID File Terdeteksi`;
+                badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            } else if (parsed.type === 'folder') {
+                badge.textContent = 'Folder Google Drive';
+                badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            } else {
+                badge.textContent = 'Tautan Eksternal';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700';
+            }
+
+            updateFormPreview();
+        }
+
+        // Update Form Live Image Preview
+        function updateFormPreview() {
+            const driveUrl = document.getElementById('doc-drive-url').value;
+            const thumbUrl = document.getElementById('doc-thumb-url').value;
+            const imgEl = document.getElementById('form-preview-img');
+
+            if (!driveUrl.trim() && !thumbUrl.trim()) {
+                imgEl.src = 'https://placehold.co/400x260/e2e8f0/64748b?text=Pratinjau';
+                return;
+            }
+
+            const previewSrc = resolvePreviewImage({ driveUrl, thumbUrl });
+            imgEl.src = previewSrc;
+        }
+
+        // Populate Year Filter Dropdown Dynamically
+        function populateYearFilter() {
+            const yearSelect = document.getElementById('filter-year');
+            const currentVal = yearSelect.value;
+            const years = new Set();
+
+            documents.forEach(doc => {
+                if (doc.date && doc.date.length >= 4) {
+                    years.add(doc.date.substring(0, 4));
+                }
+            });
+
+            const sortedYears = Array.from(years).sort((a, b) => b - a);
+            yearSelect.innerHTML = '<option value="">Semua Tahun</option>';
+            sortedYears.forEach(yr => {
+                const opt = document.createElement('option');
+                opt.value = yr;
+                opt.textContent = yr;
+                yearSelect.appendChild(opt);
+            });
+
+            if (sortedYears.includes(currentVal)) {
+                yearSelect.value = currentVal;
+            }
+        }
+
+        // Render Directory Grid & Update Statistics
+        function renderDirectory() {
+            const searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+            const monthFilter = document.getElementById('filter-month').value;
+            const yearFilter = document.getElementById('filter-year').value;
+
+            // Update Stats (based on all documents)
+            document.getElementById('stat-total').textContent = documents.length;
+            let totalNews = 0;
+            let totalYoutube = 0;
+            documents.forEach(d => {
+                const pubs = d.publications || [];
+                totalNews += pubs.filter(p => p.type === 'news' && p.url).length;
+                totalYoutube += pubs.filter(p => p.type === 'youtube' && p.url).length;
+            });
+            document.getElementById('stat-news').textContent = totalNews;
+            document.getElementById('stat-youtube').textContent = totalYoutube;
+
+            // Filter & Sort (Newest Date First)
+            const filtered = documents
+                .filter(doc => {
+                    const matchTitle = doc.title.toLowerCase().includes(searchQuery);
+                    const docYear = doc.date ? doc.date.substring(0, 4) : '';
+                    const docMonth = doc.date ? doc.date.substring(5, 7) : '';
+                    const matchYear = !yearFilter || docYear === yearFilter;
+                    const matchMonth = !monthFilter || docMonth === monthFilter;
+                    return matchTitle && matchYear && matchMonth;
+                })
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const grid = document.getElementById('directory-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const formattedDate = formatIndonesianDate(item.date);
+                const imgSrc = resolvePreviewImage(item);
+                const parsedDrive = parseGoogleDriveUrl(item.driveUrl);
+                const isFolder = parsedDrive.type === 'folder';
+                const pubs = (item.publications || []).filter(p => p.url && p.url.trim() !== '');
+
+                const pubBadgesHtml = pubs.length > 0
+                    ? pubs.map((pub, idx) => {
+                        if (pub.type === 'youtube') {
+                            return `
+                                <a href="${escapeHtml(pub.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 border border-rose-200/70" title="Tonton Video YouTube">
+                                    <i class="fa-brands fa-youtube"></i>
+                                    <span>YouTube${pubs.filter(x => x.type === 'youtube').length > 1 ? ' #' + (idx + 1) : ''}</span>
+                                </a>
+                            `;
+                        }
+                        return `
+                            <a href="${escapeHtml(pub.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 border border-emerald-200/70" title="Baca Publikasi Media Online">
+                                <i class="fa-solid fa-newspaper"></i>
+                                <span>Berita${pubs.filter(x => x.type === 'news').length > 1 ? ' #' + (idx + 1) : ''}</span>
+                            </a>
+                        `;
+                    }).join('')
+                    : `<span class="px-2.5 py-1.5 rounded-lg bg-slate-50 text-slate-400 text-xs flex items-center gap-1 border border-slate-100">Belum ada publikasi</span>`;
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md card-hover overflow-hidden flex flex-col">
+                    <!-- Preview Image Container -->
+                    <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden group cursor-pointer" onclick="openLightbox('${item.id}')">
+                        <img 
+                            src="${imgSrc}" 
+                            alt="${escapeHtml(item.title)}" 
+                            loading="lazy"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x500/e2e8f0/475569?text=Pratinjau+Google+Drive';"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-80"></div>
+                        
+                        <!-- Date Badge -->
+                        <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-white text-xs font-medium flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar text-brand-400"></i>
+                            <span>${formattedDate}</span>
+                        </div>
+
+                        <!-- Drive Type Badge -->
+                        <div class="absolute top-3 right-3 px-2 py-1 rounded-lg bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-semibold flex items-center gap-1 shadow-sm">
+                            <i class="fa-brands fa-google-drive text-brand-600"></i>
+                            <span>${isFolder ? 'Folder' : 'File'}</span>
+                        </div>
+
+                        <!-- Zoom Hint -->
+                        <div class="absolute bottom-2.5 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <i class="fa-solid fa-expand text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2" title="${escapeHtml(item.title)}">
+                                ${escapeHtml(item.title)}
+                            </h3>
+                        </div>
+
+                        <!-- Action Links & Controls -->
+                        <div class="space-y-3 pt-2 border-t border-slate-100">
+                            <!-- Primary Google Drive Button -->
+                            <a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs transition flex items-center justify-center gap-2 border border-brand-200/70 hover:border-brand-600">
+                                <i class="fa-brands fa-google-drive text-sm"></i>
+                                <span>Buka Dokumentasi Google Drive</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-75"></i>
+                            </a>
+
+                            <!-- Media Publications + Edit/Delete Row -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${pubBadgesHtml}
+                                </div>
+
+                                <!-- Edit & Delete Buttons -->
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openEditModal('${item.id}')" class="w-8 h-8 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 flex items-center justify-center transition" title="Edit Kegiatan">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button onclick="confirmDelete('${item.id}')" class="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" title="Hapus Kegiatan">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Dynamic Publication Rows in Add/Edit Form
+        function addPublicationRow(type = 'news', url = '') {
+            const container = document.getElementById('publications-list');
+            const row = document.createElement('div');
+            row.className = 'pub-row flex flex-col sm:flex-row gap-2 items-stretch sm:items-center';
+            row.innerHTML = `
+                <select class="pub-type px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-brand-500 sm:w-40 shrink-0">
+                    <option value="news" ${type === 'news' ? 'selected' : ''}>📰 Media Online</option>
+                    <option value="youtube" ${type === 'youtube' ? 'selected' : ''}>▶️ YouTube</option>
+                </select>
+                <div class="flex gap-2 flex-1">
+                    <input type="url" value="${escapeHtml(url)}" placeholder="https://..." class="pub-url flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500">
+                    <button type="button" onclick="removePublicationRow(this)" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 flex items-center justify-center shrink-0 transition" title="Hapus Tautan">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function removePublicationRow(btn) {
+            const container = document.getElementById('publications-list');
+            if (container.children.length > 1) {
+                btn.closest('.pub-row').remove();
+            } else {
+                btn.closest('.pub-row').querySelector('.pub-url').value = '';
+            }
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-month').value = '';
+            document.getElementById('filter-year').value = '';
+            renderDirectory();
+        }
+
+        // Open Add Modal
+        function openAddModal() {
+            document.getElementById('doc-form').reset();
+            document.getElementById('doc-id').value = '';
+            document.getElementById('doc-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-form-title').textContent = 'Tambah Dokumentasi Kegiatan';
+            document.getElementById('drive-parse-badge').textContent = 'Menunggu tautan';
+            document.getElementById('drive-parse-badge').className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+            document.getElementById('form-preview-img').src = 'https://placehold.co/400x260/e2e8f0/64748b?text=Pratinjau';
+            
+            const pubContainer = document.getElementById('publications-list');
+            pubContainer.innerHTML = '';
+            addPublicationRow('news', '');
+            addPublicationRow('youtube', '');
+            
+            openModal('modal-form');
+        }
+
+        // Open Edit Modal
+        function openEditModal(id) {
+            const item = documents.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('doc-id').value = item.id;
+            document.getElementById('doc-date').value = item.date;
+            document.getElementById('doc-title').value = item.title;
+            document.getElementById('doc-drive-url').value = item.driveUrl;
+            document.getElementById('doc-thumb-url').value = item.thumbUrl || '';
+            document.getElementById('modal-form-title').textContent = 'Edit Dokumentasi Kegiatan';
+
+            const pubContainer = document.getElementById('publications-list');
+            pubContainer.innerHTML = '';
+            const pubs = item.publications || [];
+            if (pubs.length > 0) {
+                pubs.forEach(p => addPublicationRow(p.type, p.url));
+            } else {
+                addPublicationRow('news', '');
+            }
+
+            handleDriveUrlInput();
+            openModal('modal-form');
+        }
+
+        // Save Document (Add or Update)
+        function handleSaveDoc(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('doc-id').value;
+            const date = document.getElementById('doc-date').value;
+            const title = document.getElementById('doc-title').value.trim();
+            const driveUrl = document.getElementById('doc-drive-url').value.trim();
+            const thumbUrl = document.getElementById('doc-thumb-url').value.trim();
+
+            const publications = [];
+            document.querySelectorAll('#publications-list .pub-row').forEach(row => {
+                const type = row.querySelector('.pub-type').value;
+                const url = row.querySelector('.pub-url').value.trim();
+                if (url) {
+                    publications.push({ type, url });
+                }
+            });
+
+            if (id) {
+                const index = documents.findIndex(d => d.id === id);
+                if (index !== -1) {
+                    documents[index] = { id, date, title, driveUrl, thumbUrl, publications };
+                    showToast('Dokumentasi berhasil diperbarui', 'success');
+                }
+            } else {
+                const newDoc = {
+                    id: 'doc-' + Date.now(),
+                    date,
+                    title,
+                    driveUrl,
+                    thumbUrl,
+                    publications
+                };
+                documents.unshift(newDoc);
+                showToast('Dokumentasi baru berhasil ditambahkan', 'success');
+            }
+
+            persistData();
+            populateYearFilter();
+            renderDirectory();
+            closeModal('modal-form');
+        }
+
+        // Delete Confirmation
+        function confirmDelete(id) {
+            const item = documents.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('confirm-title').textContent = 'Hapus Dokumentasi?';
+            document.getElementById('confirm-desc').textContent = `Kegiatan "${item.title}" akan dihapus dari direktori ini.`;
+            
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                documents = documents.filter(d => d.id !== id);
+                persistData();
+                populateYearFilter();
+                renderDirectory();
+                closeModal('modal-confirm');
+                showToast('Dokumentasi telah dihapus', 'info');
+            };
+
+            openModal('modal-confirm');
+        }
+
+        // Open Lightbox Image Preview
+        function openLightbox(id) {
+            const item = documents.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('lightbox-date').textContent = formatIndonesianDate(item.date);
+            document.getElementById('lightbox-title').textContent = item.title;
+            document.getElementById('lightbox-drive-btn').href = item.driveUrl;
+            document.getElementById('lightbox-img').src = resolvePreviewImage(item);
+
+            const linksBox = document.getElementById('lightbox-links');
+            const pubs = (item.publications || []).filter(p => p.url && p.url.trim() !== '');
+            if (pubs.length > 0) {
+                linksBox.innerHTML = `<span class="text-xs text-slate-400 mr-1">Publikasi:</span>` + pubs.map(p => {
+                    if (p.type === 'youtube') {
+                        return `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1.5"><i class="fa-brands fa-youtube"></i><span>Tonton YouTube</span></a>`;
+                    }
+                    return `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-newspaper"></i><span>Baca Berita Online</span></a>`;
+                }).join('');
+            } else {
+                linksBox.innerHTML = `<span class="text-xs text-slate-500">Tidak ada tautan publikasi berita/video untuk kegiatan ini.</span>`;
+            }
+
+            openModal('modal-preview');
+        }
+
+        // Save to LocalStorage & Sync to Google Apps Script if configured
+        function persistData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
+            } catch (e) {
+                showToast('Peringatan: Memori lokal penuh. Gunakan tautan Google Drive daripada unggah foto langsung.', 'error');
+            }
+            if (webhookUrl) {
+                pushToCloud();
+            }
+        }
+
+        // Cloud Sync Functions (Google Apps Script)
+        function saveWebhookConfig() {
+            const url = document.getElementById('webhook-url-input').value.trim();
+            webhookUrl = url;
+            localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+            updateSyncStatusUI();
+
+            if (webhookUrl) {
+                showToast('URL Apps Script disimpan. Menyinkronkan...', 'success');
+                pushToCloud();
+            } else {
+                showToast('Beralih ke Mode Penyimpanan Lokal', 'info');
+            }
+        }
+
+        function disconnectWebhook() {
+            webhookUrl = '';
+            localStorage.removeItem(WEBHOOK_KEY);
+            document.getElementById('webhook-url-input').value = '';
+            updateSyncStatusUI();
+            showToast('Koneksi Cloud diputuskan', 'info');
+        }
+
+        function updateSyncStatusUI() {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (webhookUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                label.textContent = 'Terhubung Cloud';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                label.textContent = 'Mode Lokal';
+            }
+        }
+
+        async function pushToCloud() {
+            if (!webhookUrl) return;
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'sync_all', items: documents })
+                });
+            } catch (err) {
+                console.error('Gagal mengirim ke Apps Script:', err);
+            }
+        }
+
+        async function syncFromCloud(notify = true) {
+            if (!webhookUrl) {
+                showToast('Masukkan URL Google Apps Script terlebih dahulu', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(webhookUrl);
+                const result = await response.json();
+                if (result.status === 'success' && Array.isArray(result.data)) {
+                    documents = result.data.map(normalizeDocumentItem);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
+                    populateYearFilter();
+                    renderDirectory();
+                    if (notify) showToast('Data berhasil disinkronkan dari Google Sheet!', 'success');
+                }
+            } catch (err) {
+                if (notify) showToast('Gagal menarik data. Periksa izin akses Web App.', 'error');
+            }
+        }
+
+        // Copy Apps Script Code using document.execCommand fallback
+        function copyAppsScript() {
+            const codeText = document.getElementById('apps-script-code').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kode Code.gs berhasil disalin!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin kode', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Backup: Export & Import JSON
+        function exportJSON() {
+            const dataStr = JSON.stringify(documents, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `direktori-dokumentasi-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File cadangan JSON diunduh', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        documents = imported.map(normalizeDocumentItem);
+                        persistData();
+                        populateYearFilter();
+                        renderDirectory();
+                        closeModal('modal-backup');
+                        showToast(`Berhasil mengimpor ${imported.length} dokumentasi`, 'success');
+                    } else {
+                        showToast('Format file JSON tidak valid', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Sample Data & Clear All
+        function loadSampleData(notify = true) {
+            documents = [...SAMPLE_DATA];
+            persistData();
+            populateYearFilter();
+            renderDirectory();
+            if (notify) showToast('Data contoh berhasil dimuat', 'success');
+        }
+
+        function clearAllData() {
+            closeModal('modal-backup');
+            document.getElementById('confirm-title').textContent = 'Kosongkan Semua Data?';
+            document.getElementById('confirm-desc').textContent = 'Seluruh daftar kegiatan di perangkat ini akan dihapus.';
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                documents = [];
+                persistData();
+                populateYearFilter();
+                renderDirectory();
+                closeModal('modal-confirm');
+                showToast('Semua data telah dikosongkan', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-white border-brand-500'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-white',
+                info: 'fa-circle-info text-brand-400'
+            };
+
+            toast.className = `${colors[type]} border-l-4 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // XSS Protection Helper
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
