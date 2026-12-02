@@ -759,7 +759,7 @@ function getOrCreateSheet() {
 
         function initApp() {
             loadHeaderBanner();
-            webhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
+            webhookUrl = localStorage.getItem(WEBHOOK_KEY) || 'https://script.google.com/macros/s/AKfycbwfLzbkfPSFUI-n4XrvZDg1faJqLE1TvldP0V0ZRhr5ml3S_SrqZwGoEKFkgBmKHcQ4/exec';
             document.getElementById('webhook-url-input').value = webhookUrl;
             updateSyncStatusUI();
 
@@ -803,7 +803,7 @@ function getOrCreateSheet() {
                     bannerConfig = JSON.parse(raw);
                 }
             } catch (e) {
-                bannerConfig = { src: '', position: 'center' };
+                bannerConfig = { src: 'https://drive.google.com/uc?export=view&id=1kv2i0Wvep7qKIQeLDs-U5dFwk6o-7t1z', position: 'center' };
             }
             applyHeaderBannerUI();
         }
